@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdlib.h>
 
 typedef union {
     uint64_t full;
@@ -15,7 +16,7 @@ typedef struct {
     uint64_t high;
 } Number128;
 
-Number128 multiply_64(uint64_t x, uint64_t y) {
+Number128 multiply64(uint64_t x, uint64_t y) {
     Number64 X, Y;
     X.full = x;
     Y.full = y;
@@ -38,66 +39,54 @@ Number128 multiply_64(uint64_t x, uint64_t y) {
     return result;
 }
 
-bool is_zero(Number128 n) {
+bool isZero(Number128 n) {
     return n.low == 0 && n.high == 0;
 }
 
-void div_mod_10(Number128 n, Number128 *quot, uint32_t *rem) {
-    quot->low = 0;
-    quot->high = 0;
-    uint64_t r = 0;
-
-    for (int i = 127; i >= 0; i--) {
-        int bit = 0;
-        if (i >= 64) {
-            bit = (n.high >> (i - 64)) & 1;
-        } else {
-            bit = (n.low >> i) & 1;
-        }
-
-        r = (r << 1) | bit;
-        if (r >= 10) {
-            r -= 10;
-            if (i >= 64) {
-                quot->high |= ((uint64_t)1 << (i - 64));
-            } else {
-                quot->low |= ((uint64_t)1 << i);
-            }
-        }
-    }
-    *rem = (uint32_t)r;
-}
-
-void print_u128(Number128 n) {
-    if (is_zero(n)) {
+void printNumber128(Number128 n) {
+    if (isZero(n)) {
         printf("0\n");
         return;
     }
 
-    char buf[40];
-    int i = 39;
-    buf[i] = '\0';
+    char buf[64];
+    int pos = 0;
 
-    Number128 temp = n;
-    while (!is_zero(temp)) {
-        uint32_t rem;
-        Number128 quot;
-        div_mod_10(temp, &quot, &rem);
-        buf[--i] = "0123456789"[rem];
-        temp = quot;
+    while (!isZero(n)) {
+        uint64_t rem = 0;
+        uint64_t new_high = 0, new_low = 0;
+
+        for (int i = 63; i >= 0; i--) {
+            rem = (rem << 1) | ((n.high >> i) & 1);
+            if (rem >= 10) {
+                rem -= 10;
+                new_high |= (1ULL << i);
+            }
+        }
+        for (int i = 63; i >= 0; i--) {
+            rem = (rem << 1) | ((n.low >> i) & 1);
+            if (rem >= 10) {
+                rem -= 10;
+                new_low |= (1ULL << i);
+            }
+        }
+
+        buf[pos++] = '0' + (char)rem;
+        n.high = new_high;
+        n.low  = new_low;
     }
 
-    printf("%s\n", &buf[i]);
+    for (int i = pos - 1; i >= 0; i--) putchar(buf[i]);
+    putchar('\n');
 }
 
-int main() {
-    uint64_t a = 123456789012345ULL;
-    uint64_t b = 987654321098765ULL;
+int main(int argc, char* argv[]) {
+    uint64_t a = strtoull(argv[1], NULL, 10);
+    uint64_t b = strtoull(argv[2], NULL, 10);
 
-    Number128 result = multiply_64(a, b);
+    Number128 result = multiply64(a, b);
 
-    printf("Результат умножения: ");
-    print_u128(result);
+    printNumber128(result);
 
     return 0;
 }
