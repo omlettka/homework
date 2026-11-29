@@ -8,14 +8,7 @@ int** data;
 int** next;
 int n;
 
-// при Ctrl+C возвращаем курсор, иначе он останется скрытым
-void onExit(int sig){
-    (void)sig;
-    printf("\033[?25h\n");
-    exit(0);
-}
 
-// один шаг: считаем соседей (поле замкнуто в тор), результат пишем в next
 void update(){
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
@@ -35,7 +28,7 @@ void update(){
 };
 
 void print(){
-    printf("\033[H"); // курсор в начало: новый кадр пишется поверх старого, без очистки
+    printf("\033[H");
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             fputs(data[i][j] ? "# " : ". ", stdout);
@@ -46,16 +39,8 @@ void print(){
 };
 
 int main(int argc, char* argv[]){
-    if (argc < 2) {
-        fprintf(stderr, "Использование: %s <размер> [задержка_мс]\n", argv[0]);
-        return 1;
-    }
     n = atoi(argv[1]);
-    if (n <= 0) {
-        fprintf(stderr, "Размер должен быть положительным числом\n");
-        return 1;
-    }
-    int frameDelay = (argc > 2) ? atoi(argv[2]) : 100; // мс между кадрами
+    int frameDelay = (argc > 2) ? atoi(argv[2]) : 100;
 
     data = malloc(n * sizeof(int*));
     next = malloc(n * sizeof(int*));
@@ -67,15 +52,14 @@ int main(int argc, char* argv[]){
     srand(time(NULL));
     for (int i = 0; i < n; i++)
         for (int j = 0; j < n; j++)
-            data[i][j] = rand() % 4 == 0; // ~25% живых клеток
+            data[i][j] = rand() % 4 == 0;
 
-    signal(SIGINT, onExit);
-    printf("\033[2J\033[?25l"); // один раз очищаем экран и прячем курсор
+    printf("\033[2J");
 
     while (1) {
         print();
         update();
-        int** tmp = data; data = next; next = tmp; // swap
+        int** tmp = data; data = next; next = tmp;
         usleep(frameDelay * 1000);
     }
 
