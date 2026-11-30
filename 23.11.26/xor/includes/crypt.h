@@ -1,0 +1,1 @@
+void xor(const char *, const char *);

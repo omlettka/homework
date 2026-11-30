@@ -1,4 +1,4 @@
-NAME := rsa
+NAME := xor
 
 all:
 	mkdir -p $(NAME)/src $(NAME)/build $(NAME)/includes
