@@ -1,4 +1,4 @@
-NAME := xor
+NAME := sort
 
 all:
 	mkdir -p $(NAME)/src $(NAME)/build $(NAME)/includes
